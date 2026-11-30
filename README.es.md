@@ -67,11 +67,10 @@ Arranca en UEFI (con Secure Boot) y BIOS. Se usa en vivo o se instala (borra el 
 
 ## Estado
 
-Un experimento, versión 1.0. Probado en máquinas virtuales, todavía no en muchos equipos reales. Claude Code se probó con su programa
-real contra una API guionada, y el login con plan hasta la página de ingreso. Codex sigue su documentación pública y solo se probó
-con un sustituto. Las placas NVIDIA usan gráficos básicos.
+Un experimento, versión 1.0. Probado en máquinas virtuales, todavía no en muchos equipos reales. El login con plan y Codex se
+probaron a mano con cuentas reales; las pruebas automáticas usan una API guionada. Las placas NVIDIA usan gráficos básicos.
 
-Más detalle en [docs/DESIGN.md](docs/DESIGN.md). 
+Más detalle en [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Licencia
 

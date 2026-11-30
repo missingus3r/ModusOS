@@ -77,11 +77,10 @@ Boots on UEFI (Secure Boot included) and BIOS. Use it live or press **Install on
 
 ## Status
 
-An experiment, version 1.0. Tested in virtual machines, not yet on many real computers. Claude Code has been tested with its real
-program against a scripted API; signing in with a plan has been tested up to the login page. Codex follows its published
-documentation and has only been tested with a stand-in. NVIDIA cards run with basic graphics.
+An experiment, version 1.0. Tested in virtual machines, not yet on many real computers. Signing in with a plan and
+using Codex have been checked by hand with real accounts; the automated tests use a scripted API. NVIDIA cards run with basic graphics.
 
-More detail in [docs/DESIGN.md](docs/DESIGN.md). 
+More detail in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## License
 
