@@ -54,6 +54,9 @@ No es magia: lo que aprobás corre como administrador, y los servicios que insta
 
 ## Probarlo
 
+**[Descargá la ISO](https://github.com/missingus3r/ModusOS/releases/latest)** y arrancala en una máquina virtual o un pendrive
+(4 GB de memoria recomendados). O compilala vos:
+
 ```bash
 sudo apt install mmdebstrap debian-archive-keyring mtools xorriso squashfs-tools dosfstools python3-cairo
 build/base.sh && build/image.sh        # out/modusos-1.0.iso
@@ -68,4 +71,8 @@ Un experimento, versión 1.0. Probado en máquinas virtuales, todavía no en muc
 real contra una API guionada, y el login con plan hasta la página de ingreso. Codex sigue su documentación pública y solo se probó
 con un sustituto. Las placas NVIDIA usan gráficos básicos.
 
-Más detalle en [docs/DESIGN.md](docs/DESIGN.md). Sin relación con Anthropic, OpenAI ni Debian.
+Más detalle en [docs/DESIGN.md](docs/DESIGN.md). 
+
+## Licencia
+
+[MIT](LICENSE) para ModusOS. La ISO incluye además paquetes de Debian, cada uno con su licencia. Sin relación con Anthropic, OpenAI ni Debian.

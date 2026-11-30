@@ -56,7 +56,10 @@ It is not magic: what you approve runs as administrator, and services it install
 
 ## Try it
 
-Build the ISO on any Debian or Ubuntu machine (no root needed for the build itself):
+**[Download the ISO](https://github.com/missingus3r/ModusOS/releases/latest)** and start it in a virtual machine or from a USB stick
+(4 GB of memory recommended).
+
+Or build it yourself on Debian or Ubuntu (no root needed for the build itself):
 
 ```bash
 sudo apt install mmdebstrap debian-archive-keyring mtools xorriso squashfs-tools dosfstools python3-cairo
@@ -78,4 +81,8 @@ An experiment, version 1.0. Tested in virtual machines, not yet on many real com
 program against a scripted API; signing in with a plan has been tested up to the login page. Codex follows its published
 documentation and has only been tested with a stand-in. NVIDIA cards run with basic graphics.
 
-More detail in [docs/DESIGN.md](docs/DESIGN.md). Not affiliated with Anthropic, OpenAI or Debian.
+More detail in [docs/DESIGN.md](docs/DESIGN.md). 
+
+## License
+
+[MIT](LICENSE) for ModusOS itself. The ISO also contains Debian packages, each under its own license. Not affiliated with Anthropic, OpenAI or Debian.
