@@ -1,0 +1,21 @@
+#!/bin/bash
+# Starts the Modus desktop for the user that just signed in.
+export XDG_CURRENT_DESKTOP=modus:wlroots XDG_SESSION_DESKTOP=modus XDG_SESSION_TYPE=wayland
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+export MOZ_ENABLE_WAYLAND=1 QT_QPA_PLATFORM="wayland;xcb" ELECTRON_OZONE_PLATFORM_HINT=auto SDL_VIDEODRIVER=wayland,x11 _JAVA_AWT_WM_NONREPARENTING=1
+export LANG="${LANG:-C.UTF-8}" BROWSER=modus-browser GTK_USE_PORTAL=0 NO_AT_BRIDGE=1
+. /usr/lib/modus/gpu.sh
+systemd-detect-virt -q --vm && export WLR_NO_HARDWARE_CURSORS=1
+mkdir -p ~/.local/state/modus ~/.local/bin ~/.config/modus ~/Documents ~/Downloads ~/Pictures
+U=~/.modus; D=/usr/share/modus
+if [ ! -d "$U/shell" ]; then
+  mkdir -p "$U/widgets"
+  cp -r "$D/shell" "$U/shell"; rm -rf "$U/shell/__pycache__" "$U/shell/theme.css"
+  cp "$D/shell/theme.css" "$D/defaults/config.json" "$D/defaults/wayfire.ini" "$U/"
+  [ -s /etc/modus/keyboard ] && { read -r l v < /etc/modus/keyboard; sed -i "s/^xkb_layout.*/xkb_layout = $l/;s/^xkb_variant.*/xkb_variant = $v/" "$U/wayfire.ini"
+    sed -i "s/\"keyboard\": \"us\"/\"keyboard\": \"$l${v:+($v)}\"/" "$U/config.json"; }
+  cp /usr/share/modus/defaults/README "$U/README" 2>/dev/null
+  printf '__pycache__/\n' > "$U/.gitignore"
+  git -C "$U" init -q -b main && git -C "$U" add -A && git -C "$U" -c user.name=Modus -c user.email=modus@localhost commit -q -m "first boot" && git -C "$U" tag good
+fi
+exec wayfire -c "$U/wayfire.ini" > ~/.local/state/modus/wayfire.log 2>&1

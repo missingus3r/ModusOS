@@ -1,0 +1,104 @@
+#!/usr/bin/python3 -IS
+"""modus: command line for ModusOS. Used by people, keybindings and the agent."""
+import json, os, socket, sys
+RT = os.environ.get("XDG_RUNTIME_DIR", "/run/user/%d" % os.getuid())
+HELP = """modus: control ModusOS
+
+  modus root [--why "reason"] -- <command> [args]    run a command as administrator (asks the person)
+  modus root [--why "reason"] -c '<script>'          same, for a shell script
+  modus ask "<request>"                              send a request to the agent
+  modus prompt | panel [terminal|activity|apps|settings] | lock
+  modus open <app-id | url | file>                   open something on the desktop
+  modus notify "<title>" ["<body>"]
+  modus windows                                      list windows as JSON
+  modus window <focus|close|minimize|maximize|fullscreen> <id>
+  modus screenshot [file.png]                        save what is on screen
+  modus reload                                       restart the shell from ~/.modus/shell
+  modus config [key [json-value]]                    read or change ~/.modus/config.json
+  modus undo                                         undo the last change to the desktop (~/.modus)
+  modus snapshots | snapshot "<label>"               system snapshots (installed systems)
+  modus kernel [check | update | use <version>]      kernel version and manual updates (people only)
+  modus status                                       engine, sign-in, autonomy level
+"""
+
+
+def call(path, req, stream=False):
+    s = socket.socket(socket.AF_UNIX)
+    try:
+        s.connect(path)
+    except OSError as e:
+        sys.exit("modus: service not available (%s)" % e.strerror)
+    s.sendall(json.dumps(req).encode() + b"\n")
+    f = s.makefile("rb")
+    if stream:
+        return (json.loads(l) for l in f)
+    return json.loads(f.readline() or b"{}")
+
+
+BROKER, AGENT, SHELL = "/run/modus/broker.sock", RT + "/modus/agent.sock", RT + "/modus/shell.sock"
+
+
+def show(r):
+    if r.get("error"):
+        sys.exit("modus: " + r["error"])
+    print(json.dumps(r, indent=1))
+
+
+def main(a):
+    if not a or a[0] in ("-h", "--help", "help"):
+        print(HELP); return
+    c, a = a[0], a[1:]
+    if c == "root":
+        why, cmd = "", None
+        while a:
+            x = a.pop(0)
+            if x == "--why" and a: why = a.pop(0)
+            elif x == "-c" and a: cmd = a.pop(0); break
+            elif x == "--": cmd = a; break
+            else: cmd = [x] + a; break
+        if not cmd: sys.exit("usage: modus root [--why reason] -- command | -c 'script'")
+        for r in call(BROKER, {"op": "root", "cmd": cmd, "why": why, "task": os.environ.get("MODUS_TASK")}, True):
+            if "out" in r: sys.stdout.write(r["out"]); sys.stdout.flush()
+            elif r.get("denied"): sys.exit("modus: not allowed. " + r["reason"])
+            elif "error" in r: sys.exit("modus: " + r["error"])
+            elif "exit" in r: sys.exit(r["exit"])
+    elif c == "ask": show(call(AGENT, {"op": "ask", "prompt": " ".join(a)}))
+    elif c == "status":
+        r = call(AGENT, {"op": "status"}); r["safety"] = call(BROKER, {"op": "status"}); show(r)
+    elif c == "undo": show(call(AGENT, {"op": "undo"}))
+    elif c == "snapshots": show(call(BROKER, {"op": "snapshots"}))
+    elif c == "snapshot": show(call(BROKER, {"op": "snapshot", "label": " ".join(a)}))
+    elif c == "config":
+        p = os.path.expanduser("~/.modus/config.json"); d = json.load(open(p))
+        if not a: print(json.dumps(d, indent=1))
+        elif len(a) == 1: print(json.dumps(d.get(a[0])))
+        else:
+            try: d[a[0]] = json.loads(a[1])
+            except ValueError: d[a[0]] = a[1]
+            open(p + ".tmp", "w").write(json.dumps(d, indent=2) + "\n"); os.replace(p + ".tmp", p)
+    elif c == "kernel":
+        v = a[0] if a else "status"
+        if v not in ("status", "check", "update", "use") or (v == "use" and len(a) != 2): sys.exit("usage: modus kernel [check | update | use <version>]")
+        if v in ("status", "check"):
+            r = call(BROKER, {"op": "kernel-" + v})
+            if r.get("error"): sys.exit("modus: " + r["error"])
+            print("Running    %s\nInstalled  %s\nStarts     %s" % (r["running"], ", ".join(r["installed"]), r["default"]))
+            print("Update     " + ("%s available. Install it with: modus kernel update" % r["candidate"] if r["update"] else "none" if v == "check" else "not checked; run: modus kernel check"))
+        else:
+            if v == "update":
+                r = call(BROKER, {"op": "kernel-check"})
+                if r.get("error"): sys.exit("modus: " + r["error"])
+                if not r["update"]: print("The kernel is already up to date (%s)." % r["running"]); return
+            for r in call(BROKER, {"op": "kernel-" + v, "version": a[1] if len(a) > 1 else None}, True):
+                if r.get("error"): sys.exit("modus: " + r["error"])
+                if "progress" in r: print("%3d%%  %s" % (r["progress"], r["message"]), flush=True)
+                if r.get("ok"): print("Restart to use it.")
+    elif c in ("prompt", "panel", "lock", "open", "notify", "windows", "window", "reload", "screenshot"):
+        if c == "open" and a and os.path.exists(a[0]): a[0] = os.path.abspath(a[0])
+        if c == "screenshot": a = [os.path.abspath(a[0])] if a else []
+        show(call(SHELL, {"op": c, "args": a}))
+    else:
+        sys.exit("modus: unknown command '%s'. Try: modus help" % c)
+
+
+main(sys.argv[1:])

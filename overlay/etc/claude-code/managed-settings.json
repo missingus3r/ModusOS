@@ -1,0 +1,10 @@
+{
+  "allowManagedHooksOnly": true,
+  "disableAllHooks": false,
+  "permissions": { "disableBypassPermissionsMode": "disable", "deny": ["Read(~/.config/modus/keys/**)", "Read(~/.claude/.credentials.json)", "Read(~/.codex/auth.json)"] },
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "*", "hooks": [ { "type": "command", "command": "/usr/lib/modus/hook.py claude", "timeout": 600, "onFailure": "block" } ] }
+    ]
+  }
+}

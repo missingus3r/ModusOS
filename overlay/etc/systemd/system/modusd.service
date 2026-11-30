@@ -1,0 +1,16 @@
+[Unit]
+Description=Modus broker (policy, approvals, snapshots)
+After=local-fs.target dbus.socket
+Before=greetd.service
+
+[Service]
+Type=notify
+ExecStart=/usr/bin/python3 -I /usr/lib/modus/modusd.py
+Restart=always
+RestartSec=1
+OOMScoreAdjust=-900
+RuntimeDirectory=modus
+RuntimeDirectoryMode=0755
+
+[Install]
+WantedBy=multi-user.target

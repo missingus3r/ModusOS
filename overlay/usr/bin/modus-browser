@@ -1,0 +1,102 @@
+#!/usr/bin/python3 -I
+"""Modus Browser: a tiny WebKit window, enough to sign in and read the web."""
+import os, sys
+import gi
+gi.require_version("Gtk", "4.0"); gi.require_version("WebKit", "6.0")
+from gi.repository import Gdk, Gio, GLib, Gtk, WebKit
+DATA, CACHE = GLib.get_user_data_dir() + "/modus-browser", GLib.get_user_cache_dir() + "/modus-browser"
+CSS = """window{background:#1c2641;color:#e9edf6;font-family:"Instrument Sans",sans-serif} headerbar{background:#1c2641;border:none;box-shadow:none;min-height:44px}
+headerbar button{background:transparent;color:#a9b5cf;border:none;box-shadow:none;border-radius:10px;padding:6px 8px} headerbar button:hover{background:#283455;color:#e9edf6} headerbar button:disabled{opacity:.35}
+entry{background:#141d33;color:#e9edf6;border:1px solid #34426a;border-radius:12px;min-height:30px;padding:0 14px;box-shadow:none} entry:focus-within{border-color:#ffd39a;outline:none}
+entry progress{background:#ffd39a;min-height:2px;border:none}"""
+
+
+class Browser(Gtk.Application):
+    def __init__(self):
+        super().__init__(application_id="modus-browser", flags=Gio.ApplicationFlags.HANDLES_OPEN | Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
+        self.session = None
+
+    def do_command_line(self, cl):
+        args = cl.get_arguments()[1:]
+        for u in args or ["https://duckduckgo.com"]:
+            self.window(self.norm(u))
+        return 0
+
+    @staticmethod
+    def norm(t):
+        t = t.strip()
+        if os.path.exists(t):
+            return Gio.File.new_for_path(os.path.abspath(t)).get_uri()
+        if "://" in t or t.startswith(("about:", "data:")):
+            return t
+        if " " not in t and ("." in t or t.startswith("localhost")):
+            return ("http://" if t.startswith(("localhost", "127.")) else "https://") + t
+        return "https://duckduckgo.com/?q=" + GLib.uri_escape_string(t, None, True)
+
+    def setup(self):
+        if self.session:
+            return
+        p = Gtk.CssProvider(); p.load_from_string(CSS)
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), p, 800)
+        self.session = WebKit.NetworkSession.new(DATA, CACHE)
+        os.makedirs(DATA, exist_ok=True)
+        self.session.get_cookie_manager().set_persistent_storage(DATA + "/cookies.sqlite", WebKit.CookiePersistentStorage.SQLITE)
+        self.session.set_itp_enabled(True)
+        self.session.connect("download-started", self.download)
+        self.settings = WebKit.Settings(enable_developer_extras=False, javascript_can_open_windows_automatically=True,
+                                        enable_back_forward_navigation_gestures=True, enable_smooth_scrolling=True)
+
+    def download(self, s, d):
+        def dest(d, name):
+            base = os.path.join(GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOWNLOAD) or os.path.expanduser("~/Downloads"), os.path.basename(name) or "download")
+            os.makedirs(os.path.dirname(base), exist_ok=True)
+            p, n, (a, b) = base, 1, os.path.splitext(base)
+            while os.path.exists(p):
+                p, n = "%s (%d)%s" % (a, n, b), n + 1
+            d.set_destination(p)
+            d.connect("finished", lambda *_: GLib.spawn_async(["/usr/bin/modus", "notify", "Downloaded", os.path.basename(p)]))
+            return True
+        d.connect("decide-destination", dest)
+
+    def window(self, uri=None, related=None):
+        self.setup()
+        view = WebKit.WebView(settings=self.settings, **({"related_view": related} if related else {"network_session": self.session}))
+        w = Gtk.ApplicationWindow(application=self, title="Browser", default_width=1060, default_height=720)
+        bt = lambda i, t, f: (b := Gtk.Button(icon_name=i, tooltip_text=t), b.connect("clicked", lambda *_: f()))[0]
+        back, fwd, rel = bt("go-previous-symbolic", "Back", view.go_back), bt("go-next-symbolic", "Forward", view.go_forward), bt("view-refresh-symbolic", "Reload", view.reload)
+        e = Gtk.Entry(hexpand=True, width_chars=48, placeholder_text="Search or enter an address")
+        e.connect("activate", lambda *_: (view.load_uri(self.norm(e.get_text())), view.grab_focus()))
+        hb = Gtk.HeaderBar(title_widget=e)
+        for x in (back, fwd, rel): hb.pack_start(x)
+        hb.pack_end(bt("tab-new-symbolic", "New window", lambda: self.window("https://duckduckgo.com")))
+        w.set_titlebar(hb); w.set_child(view)
+        def upd(*_):
+            if not e.has_focus(): e.set_text(view.get_uri() or "")
+            back.set_sensitive(view.can_go_back()); fwd.set_sensitive(view.can_go_forward())
+            w.set_title(view.get_title() or "Browser")
+            p = view.get_estimated_load_progress(); e.set_progress_fraction(0 if p >= 1 else p)
+        for s in ("notify::uri", "notify::title", "notify::estimated-load-progress"): view.connect(s, upd)
+        view.connect("create", lambda v, a: self.window(related=v))
+        view.connect("close", lambda *_: w.close())
+        view.connect("web-process-terminated", lambda *_: view.reload())
+        def perm(v, r):
+            r.deny(); return True
+        view.connect("permission-request", perm)
+        k = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        def key(c, v, code, st):
+            if st & Gdk.ModifierType.CONTROL_MASK:
+                if v == Gdk.KEY_l: e.grab_focus(); return True
+                if v == Gdk.KEY_r: view.reload(); return True
+                if v in (Gdk.KEY_t, Gdk.KEY_n): self.window("https://duckduckgo.com"); return True
+                if v == Gdk.KEY_w: w.close(); return True
+                if v in (Gdk.KEY_plus, Gdk.KEY_equal): view.set_zoom_level(view.get_zoom_level() * 1.1); return True
+                if v == Gdk.KEY_minus: view.set_zoom_level(view.get_zoom_level() / 1.1); return True
+            return False
+        k.connect("key-pressed", key); w.add_controller(k)
+        if uri: view.load_uri(uri)
+        w.present()
+        return view
+
+
+GLib.set_prgname("modus-browser")
+sys.exit(Browser().run(sys.argv))

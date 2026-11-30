@@ -1,0 +1,22 @@
+Window.SetBackgroundTopColor(0.027, 0.043, 0.102);
+Window.SetBackgroundBottomColor(0.027, 0.043, 0.102);
+cx = Window.GetX() + Window.GetWidth() / 2;
+cy = Window.GetY() + Window.GetHeight() / 2 - 20;
+glow.i = Image("glow.png"); core.i = Image("core.png"); mote.i = Image("mote.png");
+glow.s = Sprite(glow.i); core.s = Sprite(core.i);
+core.s.SetX(cx - core.i.GetWidth() / 2); glow.s.SetX(cx - glow.i.GetWidth() / 2);
+core.s.SetZ(2); glow.s.SetZ(1);
+for (n = 0; n < 3; n++) { m[n] = Sprite(mote.i); m[n].SetZ(3); }
+t = 0;
+fun refresh() {
+  t += 0.02;
+  fade = Math.Min(1, t * 1.4);
+  y = cy + Math.Sin(t * 1.6) * 5;
+  core.s.SetY(y - core.i.GetHeight() / 2); core.s.SetOpacity(fade);
+  glow.s.SetY(y - glow.i.GetHeight() / 2); glow.s.SetOpacity(fade * (0.65 + 0.35 * Math.Sin(t * 2.4)));
+  for (n = 0; n < 3; n++) {
+    a = t * (2.2 + n * 0.5) + n * 2.094;
+    m[n].SetX(cx + Math.Cos(a) * 62 - 13); m[n].SetY(y + Math.Sin(a) * 34 - 13); m[n].SetOpacity(fade * 0.8);
+  }
+}
+Plymouth.SetRefreshFunction(refresh);

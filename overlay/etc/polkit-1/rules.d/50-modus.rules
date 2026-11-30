@@ -1,0 +1,6 @@
+// The person at the screen manages networks and power without a password prompt. Nothing else is granted.
+polkit.addRule(function (action, subject) {
+  if (!subject.local || !subject.active || !subject.isInGroup("modususers")) return;
+  if (action.id.indexOf("org.freedesktop.NetworkManager.") === 0 && action.id.indexOf("reload") < 0) return polkit.Result.YES;
+  if (/^org\.freedesktop\.login1\.(power-off|reboot|suspend|hibernate)(-multiple-sessions)?$/.test(action.id)) return polkit.Result.YES;
+});

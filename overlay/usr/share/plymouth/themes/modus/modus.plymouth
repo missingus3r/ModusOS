@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Modus
+Description=ModusOS
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/modus
+ScriptFile=/usr/share/plymouth/themes/modus/modus.script

@@ -1,0 +1,1 @@
+{ "hooks": { "PreToolUse": [ { "matcher": "*", "hooks": [ { "type": "command", "command": "/usr/lib/modus/hook.py codex", "timeout": 600 } ] } ] } }

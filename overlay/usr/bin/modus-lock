@@ -1,0 +1,6 @@
+#!/bin/sh
+pidof swaylock >/dev/null && exit 0
+exec swaylock -f -c 0d1430 --indicator-radius 70 --indicator-thickness 6 --ring-color 34426aff --key-hl-color ffd39aff --bs-hl-color f08a7aff \
+  --inside-color 1c2641ff --line-uses-inside --separator-color 00000000 --text-color e9edf6ff --ring-ver-color ffd39aff --inside-ver-color 1c2641ff \
+  --ring-wrong-color f08a7aff --inside-wrong-color 1c2641ff --text-wrong-color f08a7aff --text-ver-color ffd39aff --ring-clear-color 34426aff \
+  --inside-clear-color 1c2641ff --text-clear-color e9edf6ff --font "Instrument Sans"

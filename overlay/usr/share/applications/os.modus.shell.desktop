@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Modus
+Exec=modus panel
+Icon=modus
+NoDisplay=true

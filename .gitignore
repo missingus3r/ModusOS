@@ -1,0 +1,4 @@
+out/
+__pycache__/
+*.pyc
+overlay/usr/share/plymouth/themes/modus/*.png

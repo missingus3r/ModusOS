@@ -1,0 +1,7 @@
+[Unit]
+Description=Modus agent service
+
+[Service]
+ExecStart=/usr/bin/python3 -I /usr/lib/modus/agentd.py
+Restart=always
+RestartSec=1

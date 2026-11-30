@@ -1,0 +1,149 @@
+/* ModusOS theme. Saved changes apply at once. Colors are variables; `--accent` comes from config.json. */
+:root {
+  --ink: #141d33;        /* deepest surface */
+  --panel: #1c2641;      /* windows and floating surfaces */
+  --raise: #283455;      /* controls */
+  --raise2: #34426a;
+  --text: #e9edf6;
+  --soft: #a9b5cf;
+  --line: rgba(255,255,255,.08);
+  --coral: #f08a7a;
+  --leaf: #a8d8b0;
+}
+* { -gtk-icon-style: symbolic; }
+window { font-family: "Instrument Sans", sans-serif; color: var(--text); font-size: 15px; }
+window.layer { background: none; }
+window.modus { background: var(--panel); }
+tooltip { background: var(--ink); color: var(--text); border-radius: 8px; border: 1px solid var(--line); box-shadow: none; }
+tooltip label { color: var(--text); }
+
+/* controls */
+button { background: var(--raise); color: var(--text); border: none; border-radius: 12px; padding: 9px 18px; min-height: 22px; font-weight: 600; box-shadow: none; text-shadow: none; outline: 2px solid transparent; transition: background 140ms, outline-color 140ms, transform 140ms; }
+button:hover { background: var(--raise2); }
+button:active { transform: scale(.975); }
+button:focus-visible { outline-color: var(--accent); outline-offset: 2px; }
+button:disabled { opacity: .45; }
+button.go { background: var(--accent); color: #1b2133; }
+button.go:hover { background: shade(var(--accent), 1.06); }
+button.quiet { background: transparent; color: var(--soft); font-weight: 500; }
+button.quiet:hover { color: var(--text); background: alpha(var(--text), .07); }
+button.danger { color: var(--coral); }
+button.icon { padding: 8px; min-width: 22px; border-radius: 10px; background: transparent; }
+button.icon:hover { background: alpha(var(--text), .1); }
+button.icon.go, button.icon.go:hover { background: var(--accent); color: #1b2133; border-radius: 12px; padding: 8px 9px; }
+entry, passwordentry, text.field { background: var(--ink); color: var(--text); border: 1px solid var(--raise2); border-radius: 12px; padding: 9px 14px; min-height: 24px; box-shadow: none; caret-color: var(--accent); outline: none; transition: border-color 140ms; }
+entry:focus-within, passwordentry:focus-within { border-color: var(--accent); outline: none; }
+entry > text > placeholder, passwordentry > text > placeholder { color: var(--soft); }
+dropdown > button { font-weight: 500; }
+popover > contents { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 14px 40px rgba(6,10,24,.45); padding: 6px; }
+listview, list { background: transparent; color: var(--text); }
+row { border-radius: 10px; }
+popover row { padding: 6px 10px; } popover row:hover, popover row:selected { background: var(--raise); color: var(--text); }
+progressbar > trough, progressbar > trough > progress { min-height: 5px; border-radius: 3px; border: none; box-shadow: none; }
+progressbar > trough { background: alpha(var(--text), .12); } progressbar > trough > progress { background: var(--accent); }
+scrollbar { background: transparent; border: none; } scrollbar slider { background: alpha(var(--text), .22); border: none; min-width: 5px; border-radius: 4px; }
+switch { background: var(--raise2); border: none; border-radius: 99px; box-shadow: none; } switch:checked { background: var(--accent); } switch > slider { background: #fff; border: none; box-shadow: none; min-width: 20px; min-height: 20px; margin: 2px; }
+switch image { color: transparent; }
+scale trough { background: alpha(var(--text), .14); border: none; min-height: 5px; border-radius: 3px; } scale highlight { background: var(--accent); border: none; } scale slider { background: #fff; border: none; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+spinner { color: var(--accent); }
+separator { background: var(--line); min-height: 1px; min-width: 1px; }
+link, label link { color: var(--accent); }
+
+/* text */
+.display { font-size: 56px; font-weight: 500; letter-spacing: -1.8px; }
+.h1 { font-size: 34px; font-weight: 500; letter-spacing: -.9px; }
+.h2 { font-size: 20px; font-weight: 600; letter-spacing: -.3px; }
+.lead { font-size: 18px; color: var(--soft); }
+.soft { color: var(--soft); } .small { font-size: 13px; } .err { color: var(--coral); } .mono { font-family: "JetBrains Mono", monospace; font-size: 13px; }
+.strong { font-weight: 600; }
+
+/* on the sky */
+.strip { color: #fff; text-shadow: 0 1px 8px rgba(10,16,40,.45); padding: 6px 14px; font-weight: 600; font-size: 14px; }
+.strip image { -gtk-icon-shadow: 0 1px 6px rgba(10,16,40,.45); }
+.strip button { background: transparent; color: #fff; padding: 2px 9px; min-height: 22px; border-radius: 9px; font-weight: 600; font-size: 14px; }
+.strip button:hover { background: rgba(255,255,255,.18); }
+.dock { padding: 0 18px 4px; }
+.dock button.app { background: rgba(20,29,51,.42); padding: 9px; border-radius: 15px; margin: 0 4px; }
+.dock button.app:hover { background: rgba(20,29,51,.66); transform: translateY(-3px); }
+.dock button.app.focused { background: rgba(255,255,255,.28); }
+.dock button.app.min { opacity: .6; }
+.dock button.light { background: transparent; padding: 0; border-radius: 99px; }
+.dock button.light:hover { background: radial-gradient(circle, rgba(255,255,255,.14), rgba(255,255,255,0) 70%); }
+.widget { background: alpha(var(--panel), .78); border-radius: 18px; padding: 18px 20px; }
+.widget-error { background: alpha(var(--panel), .9); color: var(--coral); border-radius: 14px; padding: 14px; }
+
+/* requests: one window per conversation */
+window.chat { background: var(--panel); border-radius: 20px; }
+window.chat.csd { box-shadow: 0 10px 34px rgba(6,10,28,.42), 0 0 0 1px var(--line); }
+window.chat.csd:backdrop { box-shadow: 0 5px 18px rgba(6,10,28,.30), 0 0 0 1px var(--line); }
+.chat .titlebar { background: none; box-shadow: none; border: none; min-height: 0; }
+.chathead { padding: 8px 10px 0 24px; min-height: 30px; }
+.chathead button.icon { padding: 5px; color: var(--soft); }
+.chathead button.icon:hover { color: var(--text); }
+.chat .bar { padding: 8px 12px 12px 24px; }
+.chat .ask { background: none; border: none; font-size: 18px; padding: 6px 0; min-height: 30px; }
+.chat .ask > text { background: none; }
+.chat .log { padding: 10px 24px 14px; }
+.chat .you { background: var(--raise); border-radius: 18px 18px 5px 18px; padding: 10px 16px; }
+.chat .answer { font-size: 15.5px; }
+.step { color: var(--soft); font-size: 14px; padding: 2px 0; }
+.step.running { color: var(--text); }
+.step.failed image { color: var(--coral); } .step.done image { color: var(--leaf); }
+.chip { background: transparent; border: 1px solid var(--raise2); font-weight: 500; border-radius: 99px; padding: 6px 14px; color: var(--soft); }
+.chip:hover { color: var(--text); background: var(--raise); }
+
+/* menus */
+popover.menu > contents { padding: 8px; }
+popover.menu button { padding: 9px 14px; color: var(--text); text-shadow: none; font-size: 15px; }
+popover.menu button:hover { background: var(--raise); }
+popover.menu button.danger { color: var(--coral); }
+.strip menubutton > button.toggle:checked { background: rgba(255,255,255,.22); }
+
+/* panel */
+.termtabs { padding: 0 16px 4px; }
+.termtabs button { padding: 4px 12px; font-size: 13px; font-weight: 500; background: transparent; color: var(--soft); border-radius: 9px; }
+.termtabs button.on { background: var(--raise); color: var(--text); }
+.termtabs button.icon { padding: 4px; }
+progressbar.meter > trough, progressbar.meter > trough > progress { min-height: 7px; border-radius: 4px; }
+.hot progressbar.meter > trough > progress { background: var(--coral); }
+.rail { background: var(--ink); padding: 18px 12px; min-width: 176px; }
+.rail button { background: transparent; font-weight: 500; color: var(--soft); padding: 10px 14px; }
+.rail button label { }
+.rail button:hover { color: var(--text); background: alpha(var(--text), .06); }
+.rail button.on { color: var(--text); background: var(--raise); font-weight: 600; }
+headerbar { background: transparent; box-shadow: none; border: none; min-height: 36px; padding: 2px 8px; }
+headerbar.rail-top { background: var(--ink); }
+windowcontrols button { background: transparent; padding: 4px; min-width: 20px; min-height: 20px; color: var(--soft); } windowcontrols button:hover { background: alpha(var(--text), .1); }
+.page { padding: 6px 36px 36px; }
+.entry-row { background: alpha(var(--text), .045); border-radius: 16px; padding: 14px 18px; }
+.entry-row.flat { background: none; padding: 10px 0; }
+.option { background: alpha(var(--text), .045); border-radius: 16px; padding: 16px 20px; font-weight: 400; border: 2px solid transparent; }
+.option:hover { background: alpha(var(--text), .09); }
+.option.on { border-color: var(--accent); }
+.tile { background: transparent; padding: 14px 8px; border-radius: 18px; font-weight: 500; }
+.tile:hover { background: alpha(var(--text), .08); }
+.swatch { border-radius: 99px; min-width: 26px; min-height: 26px; padding: 0; border: 3px solid transparent; }
+.swatch.on { border-color: var(--text); }
+.term { padding: 4px 6px 10px 16px; }
+
+/* welcome */
+.welcome { color: #fff; text-shadow: 0 1px 16px rgba(8,12,34,.35); }
+.welcome .lead { color: rgba(255,255,255,.86); } .welcome .soft { color: rgba(255,255,255,.75); }
+.welcome .err { background: rgba(84,14,24,.62); color: #ffe0da; border-radius: 10px; padding: 8px 14px; text-shadow: none; }
+.welcome button { background: rgba(255,255,255,.17); color: #fff; padding: 12px 24px; }
+.welcome button:hover { background: rgba(255,255,255,.27); }
+.welcome button.go { background: #fff; color: #1b2440; text-shadow: none; }
+.welcome button.go:hover { background: #fff3e0; }
+.welcome button.quiet { background: transparent; color: rgba(255,255,255,.8); }
+.welcome .option { background: rgba(16,24,50,.38); text-shadow: none; } .welcome .option:hover { background: rgba(16,24,50,.56); } .welcome .option.on { border-color: #fff; }
+.welcome entry, .welcome passwordentry { background: rgba(16,24,50,.5); border-color: rgba(255,255,255,.28); color: #fff; text-shadow: none; }
+.welcome progressbar > trough { background: rgba(255,255,255,.22); } .welcome progressbar > trough > progress { background: #fff; }
+.welcome dropdown > button { padding: 8px 14px; }
+.welcome .key { background: rgba(255,255,255,.95); color: #1b2440; border-radius: 10px; padding: 8px 16px; font-weight: 600; text-shadow: none; box-shadow: 0 3px 0 rgba(8,12,34,.35); }
+.veil { background: #070b1a; opacity: 1; transition: opacity 1100ms ease-out; } .veil.gone { opacity: 0; }
+.rise { opacity: 0; transform: translateY(22px); transition: opacity 520ms ease-out, transform 620ms cubic-bezier(.2,.9,.25,1); }
+.rise.in { opacity: 1; transform: none; }
+
+/* toasts */
+.toast { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 14px 18px; margin: 8px 18px 14px 34px; box-shadow: 0 3px 12px rgba(6,10,28,.38); opacity: 0; transform: translateX(40px); transition: opacity 180ms, transform 300ms cubic-bezier(.2,1,.3,1); }
+.toast.in { opacity: 1; transform: none; }

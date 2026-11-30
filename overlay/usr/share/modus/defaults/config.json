@@ -1,0 +1,13 @@
+{
+  "accent": "#ffd39a",
+  "scheme": "dusk",
+  "sky": "auto",
+  "wallpaper": null,
+  "text_scale": 1.0,
+  "clock": "%H:%M",
+  "date": "%A %-d %B",
+  "pinned": ["modus-browser.desktop"],
+  "animations": true,
+  "keyboard": "us",
+  "model": null
+}

@@ -1,0 +1,20 @@
+# kernel and boot (stock Debian, signed)
+linux-image-amd64 initramfs-tools live-boot live-boot-initramfs-tools zstd busybox
+shim-signed grub-efi-amd64-signed grub-efi-amd64-bin grub-pc-bin grub-common grub2-common efibootmgr
+plymouth plymouth-themes intel-microcode amd64-microcode
+# base
+systemd-sysv systemd-timesyncd dbus dbus-user-session libpam-systemd polkitd sudo acl kmod procps iproute2 iputils-ping
+debian-archive-keyring ca-certificates curl openssl less nano git tmux jq ripgrep unzip xz-utils bzip2 file openssh-client locales tzdata psmisc
+# storage / installer
+btrfs-progs dosfstools parted gdisk e2fsprogs rsync cryptsetup-bin
+# network
+network-manager wpasupplicant wireless-regdb iw
+firmware-iwlwifi firmware-realtek firmware-atheros firmware-mediatek firmware-brcm80211
+# graphics
+wayfire cage greetd swaylock xwayland xkb-data libgl1-mesa-dri libegl-mesa0 libgles2 mesa-utils-bin
+firmware-amd-graphics firmware-intel-graphics
+# shell toolkit
+python3 python3-gi python3-gi-cairo python3-cairo python3-pam
+gir1.2-gtk-4.0 gir1.2-gtk4layershell-1.0 libgtk4-layer-shell0 gir1.2-vte-3.91 gir1.2-webkit-6.0 glib-networking gsettings-desktop-schemas
+adwaita-icon-theme librsvg2-common fonts-jetbrains-mono fonts-symbola fontconfig
+xdg-utils desktop-file-utils wl-clipboard grim slurp brightnessctl libglib2.0-bin
